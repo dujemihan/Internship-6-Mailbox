@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\ConsoleApp1\Mailbox.Data.csproj" />
+    <ProjectReference Include="..\Mailbox.Data\Mailbox.Data.csproj" />
   </ItemGroup>
 
 </Project>

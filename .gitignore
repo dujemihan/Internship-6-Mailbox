@@ -361,4 +361,5 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
-/Mailbox/ConsoleApp1/appsettings.json
+
+/Mailbox/Mailbox.Data/appsettings.json

@@ -13,7 +13,7 @@
             Name = "Inbox"
         };
         public Folder Sent { get; } = new()
-        { 
+        {
             Name = "Poslano"
         };
         public Folder Flagged { get; } = new()

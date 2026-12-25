@@ -1,6 +1,6 @@
 ﻿namespace Mailbox.Data.Entities
 {
-    internal class User : Entity
+    public class User : Entity
     {
         public bool IsAdmin { get; } = false;
         public required string Name { get; set; }

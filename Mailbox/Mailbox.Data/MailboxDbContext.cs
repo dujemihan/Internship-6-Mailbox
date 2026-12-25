@@ -3,15 +3,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Mailbox.Data
 {
-    internal class MailboxDbContext : DbContext
+    public class MailboxDbContext(DbContextOptions<MailboxDbContext> options) : DbContext(options)
     {
-        public MailboxDbContext(DbContextOptions<MailboxDbContext> options) : base(options)
-        {
-        }
-
-        public DbSet<User> Users => Set<User>();
-        public DbSet<Folder> Folders => Set<Folder>();
-        public DbSet<Message> Messages => Set<Message>();
+        public DbSet<User> Users { get; set; }
+        public DbSet<Folder> Folders { get; set; }
+        public DbSet<Message> Messages { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

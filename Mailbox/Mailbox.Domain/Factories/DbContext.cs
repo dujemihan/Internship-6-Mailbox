@@ -1,9 +1,6 @@
 ﻿using Mailbox.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Mailbox.Domain.Factories
 {
@@ -21,6 +18,6 @@ namespace Mailbox.Domain.Factories
         }
 
         private static MailboxDbContext CreateDbContext()
-            => new MailboxDbContext(CreateDbContextOptions());
+            => new(CreateDbContextOptions());
     }
 }

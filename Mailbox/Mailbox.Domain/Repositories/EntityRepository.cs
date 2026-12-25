@@ -10,7 +10,7 @@ namespace Mailbox.Domain.Repositories
         protected readonly MailboxDbContext DbContext;
         private readonly DbSet<T> _dbSet;
 
-        EntityRepository(MailboxDbContext dbContext)
+        internal EntityRepository(MailboxDbContext dbContext)
         {
             DbContext = dbContext;
             _dbSet = dbContext.Set<T>();

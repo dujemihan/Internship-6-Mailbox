@@ -3,5 +3,6 @@
 public enum ResponseResultType
 {
     Success,
+    AuthError,
     DatabaseError
 };

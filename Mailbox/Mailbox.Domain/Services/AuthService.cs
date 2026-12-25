@@ -1,15 +1,21 @@
 ﻿using Mailbox.Data.Entities;
+using Mailbox.Domain.Enums;
+using Mailbox.Domain.Interfaces.Repositories;
 using Mailbox.Domain.Interfaces.Services;
 using Mailbox.Domain.Validation;
 
 namespace Mailbox.Domain.Services
 {
-    public class AuthService : IAuthService
+    internal sealed class AuthService(IUserRepository userRepository) : IAuthService
     {
         public User? Current { get; private set; }
 
         public ResponseResult Authenticate(string address, string password)
         {
+            var user = userRepository.GetByAddress(address);
+            if (user is null)
+                return new ResponseResult(ResponseResultType.AuthError, "Invalid address or password.");
+
             throw new NotImplementedException();
         }
 

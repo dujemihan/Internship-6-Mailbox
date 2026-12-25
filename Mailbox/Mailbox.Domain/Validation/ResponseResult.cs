@@ -8,7 +8,7 @@ namespace Mailbox.Domain.Validation
         public string? Message { get; }
         public bool IsSuccess => Type == ResponseResultType.Success;
 
-        private ResponseResult(ResponseResultType type, string? message = null)
+        internal ResponseResult(ResponseResultType type, string? message = null)
         {
             Type = type;
             Message = message;

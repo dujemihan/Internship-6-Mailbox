@@ -4,5 +4,7 @@ public enum ResponseResultType
 {
     Success,
     AuthError,
-    DatabaseError
+    ValidationError,
+    DatabaseError,
+    NoChanges
 };

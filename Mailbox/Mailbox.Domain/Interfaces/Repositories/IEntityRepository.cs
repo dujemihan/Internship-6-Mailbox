@@ -1,4 +1,5 @@
 ﻿using Mailbox.Data.Entities;
+using Mailbox.Domain.Enums;
 
 namespace Mailbox.Domain.Interfaces.Repositories
 {
@@ -6,5 +7,6 @@ namespace Mailbox.Domain.Interfaces.Repositories
     {
         T? GetByGuid(Guid guid);
         IEnumerable<T> GetAll();
+        ResponseResultType Add(T entity);
     }
 }

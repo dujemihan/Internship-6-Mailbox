@@ -3,6 +3,7 @@ using Mailbox.Domain.Enums;
 using Mailbox.Domain.Interfaces.Repositories;
 using Mailbox.Domain.Interfaces.Services;
 using Mailbox.Domain.Validation;
+using BCryptHash = BCrypt.Net.BCrypt;
 
 namespace Mailbox.Domain.Services
 {
@@ -12,18 +13,38 @@ namespace Mailbox.Domain.Services
 
         public ResponseResult Authenticate(string address, string password)
         {
+            const string msgInvalidUserPass = "Invalid address or password.";
+
+            if (!Validator.IsEmailValid(address))
+                return new ResponseResult(ResponseResultType.AuthError, "Invalid address.");
+
             var user = userRepository.GetByAddress(address);
             if (user is null)
-                return new ResponseResult(ResponseResultType.AuthError, "Invalid address or password.");
+                return new ResponseResult(ResponseResultType.AuthError, msgInvalidUserPass);
 
-            throw new NotImplementedException();
+            if (!BCryptHash.Verify(password, user.Password))
+                return new ResponseResult(ResponseResultType.AuthError, msgInvalidUserPass);
+
+            Current = user;
+            return new ResponseResult(ResponseResultType.Success);
         }
 
         public void Logout() => Current = null;
 
         public ResponseResult Register(string name, string surname, string address, string password)
         {
-            throw new NotImplementedException();
+            if (!Validator.IsEmailValid(address))
+                return new ResponseResult(ResponseResultType.AuthError, "Invalid address.");
+
+            User user = new User
+            {
+                Email = address,
+                Password = BCryptHash.HashPassword(password),
+                Name = name,
+                Surname = surname
+            };
+
+            return new(userRepository.Add(user));
         }
     }
 }

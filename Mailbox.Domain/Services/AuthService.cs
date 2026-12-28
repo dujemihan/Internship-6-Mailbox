@@ -13,17 +13,17 @@ namespace Mailbox.Domain.Services
 
         public ResponseResult Authenticate(string address, string password)
         {
-            const string msgInvalidUserPass = "Invalid address or password.";
+            const string msgIncorrectUserPass = "Incorrect address or password.";
 
             if (!Validator.IsEmailValid(address))
                 return new ResponseResult(ResponseResultType.AuthError, "Invalid address.");
 
             var user = userRepository.GetByAddress(address);
             if (user is null)
-                return new ResponseResult(ResponseResultType.AuthError, msgInvalidUserPass);
+                return new ResponseResult(ResponseResultType.AuthError, msgIncorrectUserPass);
 
             if (!BCryptHash.Verify(password, user.Password))
-                return new ResponseResult(ResponseResultType.AuthError, msgInvalidUserPass);
+                return new ResponseResult(ResponseResultType.AuthError, msgIncorrectUserPass);
 
             Current = user;
             return new ResponseResult(ResponseResultType.Success);

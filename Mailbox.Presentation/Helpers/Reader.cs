@@ -16,6 +16,19 @@ namespace Mailbox.Presentation.Helpers
             return Console.ReadLine()?.Trim() ?? "";
         }
 
+        public static string ReadRequiredString(string prompt,
+            string blankMsg = "Unos ne smije biti prazan!")
+        {
+            while (true)
+            {
+                var input = ReadString(prompt);
+                if (string.IsNullOrWhiteSpace(input))
+                    Writer.Error(blankMsg);
+                else
+                    return input;
+            }
+        }
+
         public static string ReadStringHidden(string prompt)
         {
             Console.Write($"{prompt}: ");
@@ -47,6 +60,19 @@ namespace Mailbox.Presentation.Helpers
             }
 
             return sb.ToString();
+        }
+
+        public static string ReadRequiredStringHidden(string prompt,
+            string blankMsg = "Unos ne smije biti prazan!")
+        {
+            while (true)
+            {
+                var input = ReadStringHidden(prompt);
+                if (string.IsNullOrWhiteSpace(input))
+                    Writer.Error(blankMsg);
+                else
+                    return input;
+            }
         }
     }
 }

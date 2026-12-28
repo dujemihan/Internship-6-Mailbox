@@ -12,7 +12,7 @@ namespace Mailbox.Domain.Validation
             => EmailPattern().IsMatch(address);
 
         public static bool IsPasswordValid(string password)
-            => password.Length >= MinPasswordLength 
+            => password.Length >= MinPasswordLength
             && password.Any(char.IsLetter) && password.Any(char.IsDigit);
     }
 }

@@ -1,4 +1,5 @@
-﻿using Mailbox.Domain.Interfaces.Services;
+﻿using Mailbox.Domain.Factories;
+using Mailbox.Domain.Interfaces.Services;
 using Mailbox.Presentation.Helpers;
 using Mailbox.Presentation.Interfaces;
 using Mailbox.Presentation.Menus;
@@ -24,7 +25,7 @@ namespace Mailbox.Presentation.Actions.Auth
                 return false;
             }
 
-            new MainMenu(authService).Run();
+            new MainMenu(authService, DbContext.CreateMailService()).Run();
             return false;
         }
     }

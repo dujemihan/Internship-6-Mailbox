@@ -1,5 +1,4 @@
-﻿using Mailbox.Data.Entities;
-using Mailbox.Domain.Validation;
+﻿using Mailbox.Domain.Validation;
 
 namespace Mailbox.Domain.Interfaces.Services
 {

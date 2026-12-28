@@ -17,13 +17,26 @@ namespace Mailbox.Presentation.Helpers
         }
 
         public static string ReadRequiredString(string prompt,
-            string blankMsg = "Unos ne smije biti prazan!")
+            string? blankMsg = "Unos ne smije biti prazan!")
         {
             while (true)
             {
                 var input = ReadString(prompt);
                 if (string.IsNullOrWhiteSpace(input))
                     Writer.Error(blankMsg);
+                else
+                    return input;
+            }
+        }
+
+        public static string ReadRequiredCond(string prompt, Func<string, bool> condition,
+            string? invalidMsg = "Unos nije valjan!")
+        {
+            while (true)
+            {
+                var input = ReadRequiredString(prompt, invalidMsg);
+                if (!condition(input))
+                    Writer.Error(invalidMsg);
                 else
                     return input;
             }
@@ -63,13 +76,26 @@ namespace Mailbox.Presentation.Helpers
         }
 
         public static string ReadRequiredStringHidden(string prompt,
-            string blankMsg = "Unos ne smije biti prazan!")
+            string? blankMsg = "Unos ne smije biti prazan!")
         {
             while (true)
             {
                 var input = ReadStringHidden(prompt);
                 if (string.IsNullOrWhiteSpace(input))
                     Writer.Error(blankMsg);
+                else
+                    return input;
+            }
+        }
+
+        public static string ReadRequiredCondHidden(string prompt, Func<string, bool> condition,
+            string? invalidMsg = "Unos nije valjan!")
+        {
+            while (true)
+            {
+                var input = ReadRequiredStringHidden(prompt, invalidMsg);
+                if (!condition(input))
+                    Writer.Error(invalidMsg);
                 else
                     return input;
             }

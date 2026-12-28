@@ -2,7 +2,7 @@
 using Mailbox.Presentation.Helpers;
 using Mailbox.Presentation.Interfaces;
 
-namespace Mailbox.Presentation.Actions
+namespace Mailbox.Presentation.Actions.Auth
 {
     internal sealed class LoginAction(IAuthService authService) : IMenuAction
     {

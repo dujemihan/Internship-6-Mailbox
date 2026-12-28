@@ -1,5 +1,6 @@
 ﻿using Mailbox.Domain.Interfaces.Services;
 using Mailbox.Presentation.Actions;
+using Mailbox.Presentation.Actions.Auth;
 using Mailbox.Presentation.Interfaces;
 
 namespace Mailbox.Presentation.Menus
@@ -13,6 +14,7 @@ namespace Mailbox.Presentation.Menus
         {
             return new MenuOptions()
                 .AddOption("1", new LoginAction(_authService))
+                .AddOption("2", new RegisterAction(_authService))
                 .AddOption("3", new ExitAction())
                 .Build();
         }

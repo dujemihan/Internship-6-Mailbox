@@ -9,7 +9,8 @@ namespace Mailbox.Domain.Services
 {
     internal sealed class AuthService(IUserRepository userRepository) : IAuthService
     {
-        public User? Current { get; private set; }
+        private User? User;
+        public Records.User Current => new(User!.Name, User!.Surname, User!.Email);
 
         public ResponseResult Authenticate(string address, string password)
         {
@@ -25,11 +26,11 @@ namespace Mailbox.Domain.Services
             if (!BCryptHash.Verify(password, user.Password))
                 return new ResponseResult(ResponseResultType.AuthError, msgIncorrectUserPass);
 
-            Current = user;
+            User = user;
             return new ResponseResult(ResponseResultType.Success);
         }
 
-        public void Logout() => Current = null;
+        public void Logout() => User = null;
 
         public ResponseResult Register(string name, string surname, string address, string password)
         {

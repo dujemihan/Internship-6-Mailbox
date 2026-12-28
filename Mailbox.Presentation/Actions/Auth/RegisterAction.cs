@@ -15,12 +15,14 @@ namespace Mailbox.Presentation.Actions.Auth
         {
             Console.Clear();
 
-            var email = Reader.ReadRequiredCond("Unesite adresu e-pošte",
-                Validator.IsEmailValid, "Unesena adresa nije valjana!");
-            var password = Reader.ReadRequiredCondHidden("Unesite novu lozinku",
-                Validator.IsPasswordValid, "Lozinka mora imati 8 znakova, jedno slovo i broj!");
-            var name = Reader.ReadRequiredString("Unesite ime");
-            var surname = Reader.ReadRequiredString("Unesite prezime");
+            var email = Reader.ReadString("Unesite adresu e-pošte",
+                required: true, condition: Validator.IsEmailValid,
+                errorMsg: "Unesena adresa nije valjana!");
+            var password = Reader.ReadString("Unesite novu lozinku",
+                required: true, hidden: true, condition: Validator.IsPasswordValid,
+                errorMsg: "Lozinka mora imati 8 znakova, jedno slovo i broj!");
+            var name = Reader.ReadString("Unesite ime", required: true);
+            var surname = Reader.ReadString("Unesite prezime", required: true);
 
             while (true)
             {

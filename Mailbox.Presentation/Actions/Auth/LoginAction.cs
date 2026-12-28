@@ -13,8 +13,8 @@ namespace Mailbox.Presentation.Actions.Auth
         {
             Console.Clear();
 
-            var email = Reader.ReadRequiredString("Unesite adresu e-pošte");
-            var password = Reader.ReadRequiredStringHidden("Unesite lozinku");
+            var email = Reader.ReadString("Unesite adresu e-pošte", required: true);
+            var password = Reader.ReadString("Unesite lozinku", required: true, hidden: true);
             var result = _authService.Authenticate(email, password);
 
             if (!result.IsSuccess)

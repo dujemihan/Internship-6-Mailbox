@@ -1,6 +1,7 @@
 ﻿using Mailbox.Domain.Interfaces.Services;
 using Mailbox.Presentation.Helpers;
 using Mailbox.Presentation.Interfaces;
+using Mailbox.Presentation.Menus;
 
 namespace Mailbox.Presentation.Actions.Auth
 {
@@ -18,13 +19,12 @@ namespace Mailbox.Presentation.Actions.Auth
 
             if (!result.IsSuccess)
             {
-                Writer.Error(result.Message!);
+                Writer.Error($"Greška pri prijavi: {result.Message!}");
                 Reader.PressAnyKey();
                 return false;
             }
 
-            Console.WriteLine("Uspješna prijava.");
-            Reader.PressAnyKey();
+            new MainMenu(authService).Run();
             return false;
         }
     }

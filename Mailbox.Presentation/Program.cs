@@ -12,8 +12,7 @@ namespace Mailbox.Presentation
             Console.OutputEncoding = Encoding.UTF8;
 
             var authService = DbContext.CreateAuthService();
-            var menu = new AuthMenu(authService);
-            menu.Run();
+            new AuthMenu(authService).Run();
         }
     }
 }

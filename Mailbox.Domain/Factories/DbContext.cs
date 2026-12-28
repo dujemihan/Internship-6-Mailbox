@@ -1,4 +1,7 @@
 ﻿using Mailbox.Data;
+using Mailbox.Domain.Interfaces.Services;
+using Mailbox.Domain.Repositories;
+using Mailbox.Domain.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 
@@ -6,6 +9,8 @@ namespace Mailbox.Domain.Factories
 {
     public static class DbContext
     {
+        private static readonly Lazy<DbContextOptions<MailboxDbContext>> _dbContextOptions = new(CreateDbContextOptions);
+
         private static DbContextOptions<MailboxDbContext> CreateDbContextOptions()
         {
             var config = new ConfigurationBuilder()
@@ -13,11 +18,19 @@ namespace Mailbox.Domain.Factories
                 .AddJsonFile("appsettings.json", optional: false)
                 .Build();
 
-            var connString = config.GetConnectionString("Database");
-            return new DbContextOptionsBuilder<MailboxDbContext>().UseNpgsql(connString).Options;
+            var connectionString = config.GetConnectionString("Database");
+            if (string.IsNullOrWhiteSpace(connectionString))
+                throw new InvalidOperationException("Connection string 'Database' is missing or empty in appsettings.json.");
+
+            return new DbContextOptionsBuilder<MailboxDbContext>()
+                .UseNpgsql(connectionString)
+                .Options;
         }
 
         private static MailboxDbContext CreateDbContext()
-            => new(CreateDbContextOptions());
+            => new(_dbContextOptions.Value);
+
+        public static IAuthService CreateAuthService()
+            => new AuthService(new UserRepository(CreateDbContext()));
     }
 }

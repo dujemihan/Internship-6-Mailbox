@@ -8,7 +8,6 @@ namespace Mailbox.Presentation.Actions.Auth
 {
     internal class RegisterAction(IAuthService authService) : IMenuAction
     {
-        private readonly IAuthService _authService = authService;
         public string Name => "Registracija";
 
         public bool Execute()
@@ -36,7 +35,7 @@ namespace Mailbox.Presentation.Actions.Auth
                     break;
             }
 
-            var result = _authService.Register(name, surname, email, password);
+            var result = authService.Register(name, surname, email, password);
             if (!result.IsSuccess)
                 Writer.Error($"Pogreška pri registraciji: {result.Message}");
             else

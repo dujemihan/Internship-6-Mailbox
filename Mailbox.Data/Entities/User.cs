@@ -2,7 +2,7 @@
 {
     public class User : Entity
     {
-        public bool IsAdmin { get; } = false;
+        public bool IsAdmin { get; init; } = false;
         public required string Name { get; set; }
         public required string Surname { get; set; }
         public required string Email { get; set; }

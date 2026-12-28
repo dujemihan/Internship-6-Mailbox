@@ -1,4 +1,5 @@
 ﻿using Mailbox.Data;
+using Mailbox.Data.Seed;
 using Mailbox.Domain.Interfaces.Services;
 using Mailbox.Domain.Repositories;
 using Mailbox.Domain.Services;
@@ -24,6 +25,8 @@ namespace Mailbox.Domain.Factories
 
             return new DbContextOptionsBuilder<MailboxDbContext>()
                 .UseNpgsql(connectionString)
+                .UseSeeding((context, _) => DatabaseSeeder.Seed((MailboxDbContext)context))
+                .UseAsyncSeeding((context, _, cancellationToken) => DatabaseSeeder.SeedAsync((MailboxDbContext)context, cancellationToken))
                 .Options;
         }
 

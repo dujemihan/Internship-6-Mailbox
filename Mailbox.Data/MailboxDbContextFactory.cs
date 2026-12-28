@@ -1,3 +1,4 @@
+using Mailbox.Data.Seed;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.Extensions.Configuration;
@@ -18,6 +19,8 @@ namespace Mailbox.Data
 
             var options = new DbContextOptionsBuilder<MailboxDbContext>()
                 .UseNpgsql(connectionString)
+                .UseSeeding((context, _) => DatabaseSeeder.Seed((MailboxDbContext)context))
+                .UseAsyncSeeding((context, _, cancellationToken) => DatabaseSeeder.SeedAsync((MailboxDbContext)context, cancellationToken))
                 .Options;
 
             return new MailboxDbContext(options);

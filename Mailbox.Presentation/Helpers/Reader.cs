@@ -15,7 +15,8 @@ namespace Mailbox.Presentation.Helpers
             bool required = false,
             bool hidden = false,
             Func<string, bool>? condition = null,
-            string? errorMsg = null)
+            string? errorMsg = null,
+            string fallback = "")
         {
             while (true)
             {
@@ -35,7 +36,7 @@ namespace Mailbox.Presentation.Helpers
                     continue;
                 }
 
-                return input;
+                return string.IsNullOrWhiteSpace(input) ? fallback : input;
             }
         }
 

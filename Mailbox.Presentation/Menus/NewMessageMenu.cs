@@ -16,6 +16,7 @@ namespace Mailbox.Presentation.Menus
         protected override Dictionary<string, IMenuAction> BuildOptions()
             => new MenuOptions()
                 .AddOption("1", new EditToAction(this))
+                .AddOption("2", new EditSubjectAction(this))
                 .AddOption("4", new SendAction(mailService, user, this))
                 .AddOption("5", new ExitAction(name: "Odustani"))
                 .Build();

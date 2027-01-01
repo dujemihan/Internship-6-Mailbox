@@ -16,10 +16,6 @@
         {
             Name = "Poslano"
         };
-        public Folder Flagged { get; } = new()
-        {
-            Name = "Označene"
-        };
         public Folder Trash { get; } = new()
         {
             Name = "Smeće"

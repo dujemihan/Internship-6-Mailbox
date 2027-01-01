@@ -36,12 +36,6 @@ namespace Mailbox.Data
                     .IsRequired()
                     .OnDelete(DeleteBehavior.Restrict);
 
-                entity.HasOne(u => u.Flagged)
-                    .WithOne()
-                    .HasForeignKey<User>("FlaggedId")
-                    .IsRequired()
-                    .OnDelete(DeleteBehavior.Restrict);
-
                 entity.HasOne(u => u.Trash)
                     .WithOne()
                     .HasForeignKey<User>("TrashId")
@@ -69,6 +63,12 @@ namespace Mailbox.Data
             {
                 entity.HasKey(m => m.Id);
                 entity.Property(m => m.CreatedAt);
+
+                entity.HasOne(m => m.Owner)
+                    .WithMany()
+                    .HasForeignKey("OwnerId")
+                    .IsRequired()
+                    .OnDelete(DeleteBehavior.Cascade);
 
                 entity.HasOne(m => m.From)
                     .WithMany()

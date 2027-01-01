@@ -7,6 +7,7 @@ namespace Mailbox.Domain.Records
         string? Subject,
         string? Body,
         bool Marked,
+        bool IsRead,
         DateTime CreatedAt);
 }
 

@@ -51,20 +51,31 @@ namespace Mailbox.Domain.Services
             if (missingEmails.Count > 0)
                 return new ResponseResult(ResponseResultType.ValidationError, $"Recipient(s) do not exist: {string.Join(", ", missingEmails)}.");
 
-            Data.Entities.Message dbMessage = new()
+            Data.Entities.Message CreateCopy(Data.Entities.User owner, bool isRead) => new()
             {
+                Owner = owner,
                 From = from,
                 To = [.. to],
                 Subject = message.Subject,
-                Body = message.Body
+                Body = message.Body,
+                Marked = false,
+                IsRead = isRead
             };
 
-            from.Sent.Messages.Add(dbMessage);
+            List<Data.Entities.Message> copies = [];
+
+            var senderCopy = CreateCopy(from, isRead: true);
+            from.Sent.Messages.Add(senderCopy);
+            copies.Add(senderCopy);
 
             foreach (var recipient in to)
-                recipient.Inbox.Messages.Add(dbMessage);
+            {
+                var recipientCopy = CreateCopy(recipient, isRead: false);
+                recipient.Inbox.Messages.Add(recipientCopy);
+                copies.Add(recipientCopy);
+            }
 
-            return new ResponseResult(messageRepository.Add(dbMessage));
+            return new ResponseResult(messageRepository.AddRange(copies));
         }
     }
 }

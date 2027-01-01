@@ -78,8 +78,14 @@ namespace Mailbox.Data.Migrations
                     b.Property<Guid>("FromId")
                         .HasColumnType("uuid");
 
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("Marked")
                         .HasColumnType("boolean");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("Subject")
                         .HasColumnType("text");
@@ -90,6 +96,8 @@ namespace Mailbox.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("FromId");
+
+                    b.HasIndex("OwnerId");
 
                     b.ToTable("Messages");
                 });
@@ -106,9 +114,6 @@ namespace Mailbox.Data.Migrations
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasColumnType("text");
-
-                    b.Property<Guid>("FlaggedId")
-                        .HasColumnType("uuid");
 
                     b.Property<Guid>("InboxId")
                         .HasColumnType("uuid");
@@ -140,9 +145,6 @@ namespace Mailbox.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("Email")
-                        .IsUnique();
-
-                    b.HasIndex("FlaggedId")
                         .IsUnique();
 
                     b.HasIndex("InboxId")
@@ -203,17 +205,19 @@ namespace Mailbox.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Mailbox.Data.Entities.User", "Owner")
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("From");
+
+                    b.Navigation("Owner");
                 });
 
             modelBuilder.Entity("Mailbox.Data.Entities.User", b =>
                 {
-                    b.HasOne("Mailbox.Data.Entities.Folder", "Flagged")
-                        .WithOne()
-                        .HasForeignKey("Mailbox.Data.Entities.User", "FlaggedId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.HasOne("Mailbox.Data.Entities.Folder", "Inbox")
                         .WithOne()
                         .HasForeignKey("Mailbox.Data.Entities.User", "InboxId")
@@ -231,8 +235,6 @@ namespace Mailbox.Data.Migrations
                         .HasForeignKey("Mailbox.Data.Entities.User", "TrashId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
-
-                    b.Navigation("Flagged");
 
                     b.Navigation("Inbox");
 

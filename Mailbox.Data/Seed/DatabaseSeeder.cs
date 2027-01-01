@@ -70,7 +70,6 @@ namespace Mailbox.Data.Seed
             var users = dbContext.Users
                 .Include(u => u.Inbox)
                 .Include(u => u.Sent)
-                .Include(u => u.Flagged)
                 .Include(u => u.Trash)
                 .ToDictionary(u => u.Email, StringComparer.OrdinalIgnoreCase);
 
@@ -90,7 +89,6 @@ namespace Mailbox.Data.Seed
             var users = (await dbContext.Users
                     .Include(u => u.Inbox)
                     .Include(u => u.Sent)
-                    .Include(u => u.Flagged)
                     .Include(u => u.Trash)
                     .ToListAsync(cancellationToken))
                 .ToDictionary(u => u.Email, StringComparer.OrdinalIgnoreCase);
@@ -115,33 +113,36 @@ namespace Mailbox.Data.Seed
 
             List<Message> messages = [];
 
-            Message Create(
+            void Create(
                 User from,
                 User[] to,
                 string subject,
                 string body,
                 DateTime createdAt,
-                bool marked,
-                params Folder[] folders)
+                params (User Owner, bool IsRead, bool Marked, Folder[] Folders)[] copies)
             {
-                var message = new Message
+                foreach (var copy in copies)
                 {
-                    From = from,
-                    Subject = subject,
-                    Body = body,
-                    Marked = marked,
-                    CreatedAt = createdAt,
-                    UpdatedAt = createdAt
-                };
+                    var message = new Message
+                    {
+                        Owner = copy.Owner,
+                        From = from,
+                        Subject = subject,
+                        Body = body,
+                        IsRead = copy.IsRead,
+                        Marked = copy.Marked,
+                        CreatedAt = createdAt,
+                        UpdatedAt = createdAt
+                    };
 
-                foreach (var recipient in to)
-                    message.To.Add(recipient);
+                    foreach (var recipient in to)
+                        message.To.Add(recipient);
 
-                foreach (var folder in folders)
-                    folder.Messages.Add(message);
+                    foreach (var folder in copy.Folders)
+                        folder.Messages.Add(message);
 
-                messages.Add(message);
-                return message;
+                    messages.Add(message);
+                }
             }
 
             static DateTime Utc(int day, int hour, int minute)
@@ -152,123 +153,154 @@ namespace Mailbox.Data.Seed
                 admin, [ana, marko, ivan],
                 "Dobrodošli u Mailbox",
                 "Pozdrav svima,\n\nVaši računi su aktivni i možete početi slati poruke.",
-                Utc(2, 8, 0), marked: true,
-                admin.Sent, ana.Inbox, marko.Inbox, ivan.Inbox, ana.Flagged, ivan.Flagged);
+                Utc(2, 8, 0),
+                (admin, true, false, [admin.Sent]),
+                (ana, true, true, [ana.Inbox]),
+                (marko, true, false, [marko.Inbox]),
+                (ivan, false, true, [ivan.Inbox]));
 
             Create(
                 admin, [ana, marko, ivan],
                 "Pravila korištenja sustava",
                 "Podsjetnik da čuvate svoje lozinke sigurnima i redovito čistite mapu Smeće.",
-                Utc(2, 12, 30), marked: true,
-                admin.Sent, ana.Inbox, marko.Inbox, ivan.Inbox, admin.Flagged);
+                Utc(2, 12, 30),
+                (admin, true, true, [admin.Sent]),
+                (ana, true, false, [ana.Inbox]),
+                (marko, false, false, [marko.Inbox]),
+                (ivan, true, false, [ivan.Inbox]));
 
             // 6-message conversation thread
             Create(
                 ana, [marko, ivan],
                 "Plan za prezentaciju projekta",
                 "Hej dečki,\n\nPredlažem da podijelimo slajdove za prezentaciju u petak. Tko može preuzeti uvod i arhitekturu?",
-                Utc(3, 9, 0), marked: true,
-                ana.Sent, marko.Inbox, ivan.Inbox, marko.Flagged);
+                Utc(3, 9, 0),
+                (ana, true, false, [ana.Sent]),
+                (marko, true, true, [marko.Inbox]),
+                (ivan, true, false, [ivan.Inbox]));
 
             Create(
                 marko, [ana, ivan],
                 "Re: Plan za prezentaciju projekta",
                 "Bok Ana,\n\nJa mogu složiti arhitekturu i dijagram baze podataka do četvrtka ujutro.",
-                Utc(3, 10, 15), marked: false,
-                marko.Sent, ana.Inbox, ivan.Inbox);
+                Utc(3, 10, 15),
+                (marko, true, false, [marko.Sent]),
+                (ana, true, false, [ana.Inbox]),
+                (ivan, true, false, [ivan.Inbox]));
 
             Create(
                 ivan, [ana, marko],
                 "Re: Plan za prezentaciju projekta",
                 "Super, onda ja preuzimam demo uživo i testne podatke. Javim kad seed bude spreman.",
-                Utc(3, 11, 40), marked: false,
-                ivan.Sent, ana.Inbox, marko.Inbox);
+                Utc(3, 11, 40),
+                (ivan, true, false, [ivan.Sent]),
+                (ana, true, false, [ana.Inbox]),
+                (marko, true, false, [marko.Inbox]));
 
             Create(
                 ana, [marko],
                 "Re: Plan za prezentaciju projekta",
                 "Hvala Marko! Možeš li mi poslati dijagram kad bude gotov da ga uskladim s uvodom?",
-                Utc(3, 14, 20), marked: true,
-                ana.Sent, marko.Inbox, ana.Flagged);
+                Utc(3, 14, 20),
+                (ana, true, true, [ana.Sent]),
+                (marko, false, false, [marko.Inbox]));
 
             Create(
                 marko, [ana],
                 "Re: Plan za prezentaciju projekta",
                 "Naravno, šaljem ti čim završim ER shemu večeras.",
-                Utc(3, 16, 5), marked: false,
-                marko.Sent, ana.Inbox);
+                Utc(3, 16, 5),
+                (marko, true, false, [marko.Sent]),
+                (ana, false, false, [ana.Inbox]));
 
             Create(
                 ana, [marko, ivan, admin],
                 "Re: Plan za prezentaciju projekta",
                 "Pozdrav svima,\n\nSvi dijelovi su spojeni i spremni za prezentaciju. Vidimo se sutra u 10:00!",
-                Utc(4, 8, 30), marked: true,
-                ana.Sent, marko.Inbox, ivan.Inbox, admin.Inbox, admin.Flagged);
+                Utc(4, 8, 30),
+                (ana, true, false, [ana.Sent]),
+                (marko, false, false, [marko.Inbox]),
+                (ivan, false, false, [ivan.Inbox]),
+                (admin, true, true, [admin.Inbox]));
 
             // Follow-ups & single-recipient messages
             Create(
                 admin, [ivan],
                 "Pristup repozitoriju",
                 "Bok Ivane,\n\nDodan ti je pristup repozitoriju. Javi ako nešto ne radi.",
-                Utc(4, 11, 0), marked: true,
-                admin.Sent, ivan.Inbox, ivan.Flagged);
+                Utc(4, 11, 0),
+                (admin, true, false, [admin.Sent]),
+                (ivan, true, true, [ivan.Inbox]));
 
             Create(
                 ivan, [admin],
                 "Pitanje oko migracije baze",
                 "Pozdrav,\n\nTrebam li pokrenuti novu migraciju nakon promjene seed podataka?",
-                Utc(4, 15, 0), marked: true,
-                ivan.Sent, admin.Inbox, admin.Flagged);
+                Utc(4, 15, 0),
+                (ivan, true, false, [ivan.Sent]),
+                (admin, false, true, [admin.Inbox]));
 
             Create(
                 marko, [admin],
                 "Prijedlog za backup",
                 "Bok,\n\nPredlažem da automatiziramo dnevni backup baze jednom tjedno.",
-                Utc(5, 9, 0), marked: true,
-                marko.Sent, admin.Inbox, marko.Flagged);
+                Utc(5, 9, 0),
+                (marko, true, false, [marko.Sent]),
+                (admin, false, true, [admin.Inbox]));
 
             Create(
                 admin, [ana, marko],
                 "Pregled tjednog statusa",
                 "Možete li ukratko napisati što je gotovo ovaj tjedan prije sastanka?",
-                Utc(5, 13, 15), marked: false,
-                admin.Sent, ana.Inbox, marko.Inbox, ana.Flagged);
+                Utc(5, 13, 15),
+                (admin, true, false, [admin.Sent]),
+                (ana, false, true, [ana.Inbox]),
+                (marko, false, false, [marko.Inbox]));
 
             // Trash messages across all users
             Create(
                 marko, [ana, ivan, admin],
                 "Testna poruka - zanemariti",
                 "Samo provjeravam radi li slanje na više primatelja.",
-                Utc(5, 18, 0), marked: false,
-                marko.Sent, ana.Trash, ivan.Trash, admin.Trash, marko.Trash);
+                Utc(5, 18, 0),
+                (marko, true, false, [marko.Sent, marko.Trash]),
+                (ana, true, false, [ana.Trash]),
+                (ivan, true, false, [ivan.Trash]),
+                (admin, true, false, [admin.Trash]));
 
             Create(
                 ivan, [ana],
                 "Stari link za dokumentaciju",
                 "Ovo je stari link koji više ne vrijedi, pošaljem novi kasnije.",
-                Utc(6, 8, 15), marked: false,
-                ivan.Trash, ana.Trash);
+                Utc(6, 8, 15),
+                (ivan, true, false, [ivan.Trash]),
+                (ana, true, false, [ana.Trash]));
 
             Create(
                 ana, [marko],
                 "Pogrešan privitak",
                 "Ignoriraj ovu poruku, poslala sam krivu verziju tablice.",
-                Utc(6, 10, 0), marked: false,
-                ana.Sent, marko.Trash);
+                Utc(6, 10, 0),
+                (ana, true, false, [ana.Sent]),
+                (marko, false, false, [marko.Trash]));
 
             Create(
                 admin, [ana, marko, ivan],
                 "Podsjetnik: ažuriranje poslužitelja (otkazano)",
                 "Planirano održavanje za večeras je otkazano.",
-                Utc(6, 11, 30), marked: false,
-                admin.Trash, ana.Trash, marko.Trash, ivan.Trash);
+                Utc(6, 11, 30),
+                (admin, true, false, [admin.Trash]),
+                (ana, true, false, [ana.Trash]),
+                (marko, true, false, [marko.Trash]),
+                (ivan, false, false, [ivan.Trash]));
 
             Create(
                 ivan, [admin],
                 "Duplikat prijave greške",
                 "Ova prijava je duplikat prethodne poruke, slobodno obriši.",
-                Utc(6, 12, 45), marked: false,
-                ivan.Sent, admin.Trash);
+                Utc(6, 12, 45),
+                (ivan, true, false, [ivan.Sent]),
+                (admin, false, false, [admin.Trash]));
 
             return messages;
         }
@@ -292,7 +324,7 @@ namespace Mailbox.Data.Seed
         {
             foreach (var user in users)
             {
-                Folder[] folders = [user.Inbox, user.Sent, user.Flagged, user.Trash];
+                Folder[] folders = [user.Inbox, user.Sent, user.Trash];
                 foreach (var folder in folders)
                 {
                     folder.UpdatedAt = SeedTimestamp;

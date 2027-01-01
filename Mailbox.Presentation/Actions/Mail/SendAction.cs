@@ -13,7 +13,7 @@ namespace Mailbox.Presentation.Actions.Mail
         public bool Execute()
         {
             var msgRecord = new Message(Guid.Empty, from.Email,
-                [.. message.To], message.Subject, message.Body, false, DateTime.UtcNow);
+                [.. message.To], message.Subject, message.Body, false, true, DateTime.UtcNow);
             var result = mailService.CreateMessage(from.Id, msgRecord);
 
             if (!result.IsSuccess)

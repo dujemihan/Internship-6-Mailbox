@@ -6,6 +6,7 @@ namespace Mailbox.Domain.Interfaces.Repositories
     {
         IReadOnlyList<Records.Folder> GetByUserEmail(string email);
         IReadOnlyList<Records.Message> GetMessages(Guid folderId);
+        IReadOnlyList<Records.Message> GetFlaggedMessages(Guid userId);
     }
 }
 

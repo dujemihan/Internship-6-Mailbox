@@ -7,7 +7,7 @@ namespace Mailbox.Presentation.Actions.Mail
     internal sealed class ViewMessageAction(Message message) : IMenuAction
     {
         public string Name
-            => $"{(message.Marked ? "*" : " ")} {message.CreatedAt.ToLocalTime():dd.MM.yyyy HH:mm} | {message.FromEmail} | {message.Subject ?? "(Bez predmeta)"}";
+            => $"{(message.Marked ? "*" : " ")}{(message.IsRead ? " " : "•")} {message.CreatedAt.ToLocalTime():dd.MM.yyyy HH:mm} | {message.FromEmail} | {message.Subject ?? "(Bez predmeta)"}";
 
         public bool Execute()
         {

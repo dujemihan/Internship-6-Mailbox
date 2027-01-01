@@ -26,6 +26,12 @@ namespace Mailbox.Domain.Repositories
             return SaveChanges();
         }
 
+        public ResponseResultType AddRange(IEnumerable<T> entities)
+        {
+            _dbSet.AddRange(entities);
+            return SaveChanges();
+        }
+
         public ResponseResultType SaveChanges()
         {
             try

@@ -8,5 +8,6 @@ namespace Mailbox.Domain.Interfaces.Repositories
         T? GetByGuid(Guid guid);
         IEnumerable<T> GetAll();
         ResponseResultType Add(T entity);
+        ResponseResultType AddRange(IEnumerable<T> entities);
     }
 }

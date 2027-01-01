@@ -6,5 +6,6 @@ public enum ResponseResultType
     AuthError,
     ValidationError,
     DatabaseError,
+    NotFound,
     NoChanges
 };

@@ -15,7 +15,7 @@ namespace Mailbox.Presentation.Menus
             var options = new MenuOptions();
 
             for (int i = 0; i < folders.Count; i++)
-                options.AddOption((i + 1).ToString(), new ViewFolderAction(folders[i]));
+                options.AddOption((i + 1).ToString(), new ViewFolderAction(mailService, folders[i]));
 
             return options
                 .AddOption("0", new ExitAction("Natrag"))

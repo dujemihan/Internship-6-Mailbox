@@ -77,5 +77,12 @@ namespace Mailbox.Domain.Services
 
             return new ResponseResult(messageRepository.AddRange(copies));
         }
+
+        public ResponseResult MarkAsRead(Records.Message message)
+        {
+            var result = messageRepository.SetRead(message, isRead: true);
+
+            return new ResponseResult(result);
+        }
     }
 }

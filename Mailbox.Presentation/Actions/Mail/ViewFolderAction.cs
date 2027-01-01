@@ -1,3 +1,4 @@
+using Mailbox.Domain.Interfaces.Services;
 using Mailbox.Domain.Records;
 using Mailbox.Presentation.Helpers;
 using Mailbox.Presentation.Interfaces;
@@ -5,7 +6,7 @@ using Mailbox.Presentation.Menus;
 
 namespace Mailbox.Presentation.Actions.Mail
 {
-    internal sealed class ViewFolderAction(Folder folder) : IMenuAction
+    internal sealed class ViewFolderAction(IMailService mailService, Folder folder) : IMenuAction
     {
         public string Name => $"{folder.Name} ({folder.MessageCount})";
 
@@ -21,7 +22,7 @@ namespace Mailbox.Presentation.Actions.Mail
                 return false;
             }
 
-            new FolderMessagesMenu(folder, messages).Run();
+            new FolderMessagesMenu(mailService, folder, messages).Run();
             return false;
         }
     }

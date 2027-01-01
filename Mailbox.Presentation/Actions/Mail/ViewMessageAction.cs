@@ -1,16 +1,20 @@
+using Mailbox.Domain.Interfaces.Services;
 using Mailbox.Domain.Records;
 using Mailbox.Presentation.Helpers;
 using Mailbox.Presentation.Interfaces;
 
 namespace Mailbox.Presentation.Actions.Mail
 {
-    internal sealed class ViewMessageAction(Message message) : IMenuAction
+    internal sealed class ViewMessageAction(Message message, IMailService mailService) : IMenuAction
     {
         public string Name
             => $"{(message.Marked ? "*" : " ")}{(message.IsRead ? " " : "•")} {message.CreatedAt.ToLocalTime():dd.MM.yyyy HH:mm} | {message.FromEmail} | {message.Subject ?? "(Bez predmeta)"}";
 
         public bool Execute()
         {
+            if (!message.IsRead)
+                mailService.MarkAsRead(message);
+
             Console.Clear();
             Console.WriteLine($"Od:      {message.FromEmail}");
             Console.WriteLine($"Za:      {string.Join(", ", message.ToEmails)}");

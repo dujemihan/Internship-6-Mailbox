@@ -9,18 +9,15 @@ namespace Mailbox.Presentation.Menus
     internal class NewMessageMenu(IMailService mailService, User user) : Menu
     {
         protected override string Title => "Nova poruka";
-        internal readonly IList<User> To = [];
+        internal readonly IList<string> To = [];
         internal string Subject { get; set; } = string.Empty;
         internal string Body { get; set; } = string.Empty;
 
         protected override Dictionary<string, IMenuAction> BuildOptions()
-        {
-            var options = new MenuOptions();
-
-            return options
+            => new MenuOptions()
+                .AddOption("1", new EditToAction(this))
                 .AddOption("4", new SendAction(mailService, user, this))
                 .AddOption("5", new ExitAction(name: "Odustani"))
                 .Build();
-        }
     }
 }

@@ -10,7 +10,7 @@ namespace Mailbox.Domain.Services
     internal sealed class AuthService(IUserRepository userRepository) : IAuthService
     {
         private User? User;
-        public Records.User Current => new(User!.Name, User!.Surname, User!.Email);
+        public Records.User Current => new(User!.Id, User!.Name, User!.Surname, User!.Email);
 
         public ResponseResult Authenticate(string address, string password)
         {

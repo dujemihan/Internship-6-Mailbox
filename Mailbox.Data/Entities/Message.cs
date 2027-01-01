@@ -3,9 +3,9 @@
     public class Message : Entity
     {
         public required User From { get; init; }
-        public ICollection<User> To { get; } = [];
+        public ICollection<User> To { get; init; } = [];
         public string? Subject { get; init; }
         public string? Body { get; init; }
-        public bool Marked { get; set; } = true;
+        public bool Marked { get; set; } = false;
     }
 }

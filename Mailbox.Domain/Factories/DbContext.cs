@@ -37,6 +37,12 @@ namespace Mailbox.Domain.Factories
             => new AuthService(new UserRepository(CreateDbContext()));
 
         public static IMailService CreateMailService()
-            => new MailService(new FolderRepository(CreateDbContext()));
+        {
+            var dbContext = CreateDbContext();
+            return new MailService(
+                new FolderRepository(dbContext),
+                new UserRepository(dbContext),
+                new MessageRepository(dbContext));
+        }
     }
 }

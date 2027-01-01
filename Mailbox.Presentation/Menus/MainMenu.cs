@@ -12,6 +12,7 @@ namespace Mailbox.Presentation.Menus
         protected override Dictionary<string, IMenuAction> BuildOptions()
             => new MenuOptions()
             .AddOption("1", new SelectFolderAction(authService, mailService))
+            .AddOption("2", new CreateMailAction(authService, mailService))
             .AddOption("4", new ExitAction("Odjava"))
             .Build();
     }

@@ -7,7 +7,7 @@ namespace Mailbox.Presentation.Actions.Mail
 {
     internal class EditToAction(NewMessageMenu message) : IMenuAction
     {
-        public string Name => $"Za: {string.Join(", ", message.To)}";
+        public string Name => $"Za: {(message.To.Count > 0 ? string.Join(", ", message.To) : "(prazno)")}";
 
         public bool Execute()
         {
@@ -49,7 +49,7 @@ namespace Mailbox.Presentation.Actions.Mail
         private void PrintHeader()
         {
             Console.Clear();
-            Console.WriteLine($"Za: {(message.To.Count > 0 ? string.Join(", ", message.To) : "(prazno)")}");
+            Console.WriteLine(Name);
             Console.WriteLine("Unesite adresu za dodavanje/uklanjanje, '-' za brisanje svih, ili prazno za povratak.\n");
         }
     }

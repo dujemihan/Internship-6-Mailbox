@@ -5,15 +5,15 @@ using Mailbox.Presentation.Interfaces;
 
 namespace Mailbox.Presentation.Actions.Mail
 {
-    internal sealed class ViewMessageAction(Message message, IMailService mailService) : IMenuAction
+    internal sealed class ViewMessageAction(Message message, IMailService mailService, Action? onMarkedAsRead = null) : IMenuAction
     {
         public string Name
             => $"{(message.Marked ? "*" : " ")}{(message.IsRead ? " " : "•")} {message.CreatedAt.ToLocalTime():dd.MM.yyyy HH:mm} | {message.FromEmail} | {message.Subject ?? "(Bez predmeta)"}";
 
         public bool Execute()
         {
-            if (!message.IsRead)
-                mailService.MarkAsRead(message);
+            if (!message.IsRead && mailService.MarkAsRead(message).IsSuccess)
+                onMarkedAsRead?.Invoke();
 
             Console.Clear();
             Console.WriteLine($"Od:      {message.FromEmail}");

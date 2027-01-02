@@ -8,7 +8,7 @@ namespace Mailbox.Presentation.Actions.Mail
 {
     internal sealed class ViewFolderAction(IMailService mailService, Folder folder) : IMenuAction
     {
-        public string Name => $"{folder.Name} ({folder.MessageCount})";
+        public string Name => $"{folder.Name} ({(folder.UnreadCount > 0 ? $"{folder.MessageCount}, {folder.UnreadCount} nepročitana/e" : $"{folder.MessageCount}")})";
 
         public bool Execute()
         {

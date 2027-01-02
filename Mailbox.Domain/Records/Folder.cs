@@ -4,6 +4,7 @@ namespace Mailbox.Domain.Records
         Guid Id,
         string Name,
         int MessageCount,
+        int UnreadCount,
         Lazy<IReadOnlyList<Message>> Messages);
 }
 
